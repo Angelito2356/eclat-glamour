@@ -1,7 +1,7 @@
 // Service Worker básico: guarda una copia local de la app
 // para que funcione sin internet y sea instalable.
 
-const CACHE_NAME = 'eclat-glamour-v1';
+const CACHE_NAME = 'eclat-glamour-v2';
 const ARCHIVOS = [
   './index.html',
   './manifest.json'

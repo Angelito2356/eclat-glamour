@@ -21,6 +21,7 @@
   gtag('js', new Date());
   gtag('config', 'G-XXXXXXXXXX');
 </script>
+<script data-goatcounter="https://eclatglamour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -518,6 +519,7 @@
     color: var(--ink-soft);
     background: var(--blush);
   }
+  #contadorVisitas[hidden]{ display: none; }
   #contadorVisitas{
     display: block;
     margin-top: 6px;
@@ -1945,20 +1947,32 @@
     });
   }
 
-  // ---------- Contador de visitas visible ----------
-  (async function contadorVisitas(){
+  // ---------- Contador de visitas visible (GoatCounter) ----------
+  // El conteo lo hace count.js (script del <head>). Aquí solo se muestra el total.
+  // Requisito en goatcounter.com → Settings: "Allow adding visitor counts on your website".
+  (function contadorVisitas(){
     const badge = document.getElementById('contadorVisitas');
     if (!badge) return;
-    const yaConto = sessionStorage.getItem('visitaContada');
-    try {
-      const resp = await fetch(`/api/contador${yaConto ? '?leer=1' : ''}`);
-      if (!resp.ok) throw new Error('sin respuesta');
-      const data = await resp.json();
-      badge.textContent = `👁 ${Number(data.visitas).toLocaleString('es-EC')} visitas`;
-      if (!yaConto) sessionStorage.setItem('visitaContada', '1');
-    } catch(e) {
-      badge.hidden = true; // si la función aún no está desplegada, se oculta sin romper la página
-    }
+    const CODIGO = 'eclatglamour';   // código de la cuenta en goatcounter.com
+    const BASE = 0;                  // visitas acumuladas antes de pasar a GoatCounter
+    const url = `https://${CODIGO}.goatcounter.com/counter/TOTAL`;
+    const mostrar = (n) => { badge.textContent = `👁 ${n.toLocaleString('es-EC')} visitas`; badge.hidden = false; };
+    fetch(`${url}.json`)
+      .then((r) => { if (!r.ok) throw new Error('sin respuesta'); return r.json(); })
+      .then((d) => {
+        const n = parseInt(String(d.count).replace(/\D/g, ''), 10);
+        if (Number.isNaN(n)) throw new Error('dato inválido');
+        mostrar(BASE + n);
+      })
+      .catch(() => {
+        // Respaldo: imagen oficial del contador; si tampoco carga, se oculta
+        const img = new Image();
+        img.alt = 'Visitas';
+        img.height = 20;
+        img.onload = () => { badge.textContent = ''; badge.appendChild(img); badge.hidden = false; };
+        img.onerror = () => { badge.hidden = true; };
+        img.src = `${url}.svg?no_branding=1`;
+      });
   })();
 </script>
 
