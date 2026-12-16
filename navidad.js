@@ -9,6 +9,18 @@
     background: url("navidad-fondo.webp") center / cover no-repeat; }
   .navidad-franja { height: clamp(130px, 13vw, 180px); border-bottom: 2px solid #d9b25f;
     background: url("navidad-franja.webp?v=2") center top / auto 100% repeat-x #333; }
+  .navidad-luces { position: absolute; left: 0; right: 0; top: 0; height: 20px; display: flex; justify-content: space-around;
+    overflow: hidden; pointer-events: none; }
+  .navidad-luces::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; border-top: 1.5px solid #0d3b33; }
+  .navidad-luces i { position: relative; top: 4px; width: 8px; height: 12px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: var(--c); box-shadow: 0 0 9px 2px var(--c); animation: navidad-titilar 2.4s ease-in-out infinite; }
+  @keyframes navidad-titilar { 50% { opacity: .4; box-shadow: none; } }
+  .navidad-luciernaga { position: fixed; z-index: 80; width: 5px; height: 5px; border-radius: 50%; background: #ffe27a;
+    box-shadow: 0 0 10px 4px rgba(255, 210, 70, .65); pointer-events: none; opacity: 0; animation: navidad-volar var(--t) ease-in-out infinite; }
+  @keyframes navidad-volar { 0%, 100% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .9; }
+    50% { opacity: .2; transform: translate(34px, -46px); } 75% { opacity: .9; transform: translate(-22px, -20px); } }
+  @media (prefers-reduced-motion: reduce) { .navidad-luces i { animation: none; } .navidad-luciernaga { display: none; } }
+  .navidad-franja { position: relative; }
   .navidad-regalo { position: fixed; right: 86px; bottom: 22px; z-index: 60; max-width: calc(100vw - 100px); min-height: 54px;
     display: flex; flex-direction: column; justify-content: center; text-align: center; text-decoration: none; color: #8e0f26;
     background: rgba(255, 255, 255, .96); border: 1px solid #d9b25f; border-radius: 27px; padding: 6px 18px;
@@ -42,6 +54,18 @@
     franja.setAttribute('aria-hidden', 'true');
     header.after(franja);
 
+    const luces = document.createElement('div');
+    luces.className = 'navidad-luces';
+    const colores = ['#e5484d', '#f2b33d', '#2db35a', '#44c6c0'];
+    const total = Math.max(12, Math.round(window.innerWidth / 42));
+    for (let i = 0; i < total; i++) {
+      const foco = document.createElement('i');
+      foco.style.setProperty('--c', colores[i % colores.length]);
+      foco.style.animationDelay = (i % 4) * 0.6 + 's';
+      luces.appendChild(foco);
+    }
+    franja.appendChild(luces);
+
     const logo = header.querySelector('.brand-logo');
     if (logo) {
       const marco = document.createElement('span');
@@ -50,6 +74,17 @@
       marco.appendChild(logo);
       marco.insertAdjacentHTML('beforeend', gorro);
     }
+  }
+
+  for (let i = 0; i < 9; i++) {
+    const bicho = document.createElement('span');
+    bicho.className = 'navidad-luciernaga';
+    bicho.setAttribute('aria-hidden', 'true');
+    bicho.style.left = Math.random() * 94 + 'vw';
+    bicho.style.top = 15 + Math.random() * 80 + 'vh';
+    bicho.style.setProperty('--t', 6 + Math.random() * 7 + 's');
+    bicho.style.animationDelay = -Math.random() * 10 + 's';
+    document.body.appendChild(bicho);
   }
 
   const regalo = document.createElement('a');
