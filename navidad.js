@@ -1,4 +1,4 @@
-// ECLAT&GLAMOUR — decoración navideña (fondo, franja, banner, lazo, destellos y gorrito).
+// ECLAT&GLAMOUR — decoración navideña (fondo, franja, franja, mensaje de regalo, destellos y gorritos).
 // Se quita sola el 7 de enero de 2027. Para quitarla antes, borra la línea
 // <script src="navidad.js"> de index.html.
 (function () {
@@ -7,18 +7,21 @@
   const css = `
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
     background: url("navidad-fondo.webp") center / cover no-repeat; }
-  .navidad-banner { display: flex; align-items: flex-end; justify-content: center; height: clamp(150px, 18vw, 210px);
-    padding: 0 12px 10px; text-decoration: none; border-bottom: 2px solid #d9b25f;
-    background: url("navidad-franja.webp") center top / cover no-repeat; }
-  .navidad-banner b { display: block; text-align: center; color: #8e0f26; background: rgba(255, 255, 255, .94);
-    border: 1px solid #d9b25f; border-radius: 16px; padding: 7px 18px; font-family: 'Bodoni Moda', serif; font-size: 1.05rem; }
-  .navidad-banner span { display: block; font-family: 'Jost', sans-serif; font-weight: 500; font-size: .76rem; color: #1a1117; }
+  .navidad-franja { height: clamp(130px, 13vw, 180px); border-bottom: 2px solid #d9b25f;
+    background: url("navidad-franja.webp?v=2") center top / auto 100% repeat-x #333; }
+  .navidad-regalo { position: fixed; right: 86px; bottom: 22px; z-index: 60; max-width: calc(100vw - 100px); min-height: 54px;
+    display: flex; flex-direction: column; justify-content: center; text-align: center; text-decoration: none; color: #8e0f26;
+    background: rgba(255, 255, 255, .96); border: 1px solid #d9b25f; border-radius: 27px; padding: 6px 18px;
+    box-shadow: 0 8px 22px rgba(26, 17, 23, .22); font-family: 'Bodoni Moda', serif; font-weight: 700; font-size: .95rem; }
+  .navidad-regalo span { font-family: 'Jost', sans-serif; font-weight: 500; font-size: .74rem; color: #1a1117; }
+  .navidad-logo { position: relative; display: inline-block; }
+  .navidad-logo .navidad-gorro { top: -11px; left: 24%; right: auto; width: 30px; transform: rotate(-22deg); }
+  footer { padding-bottom: 96px !important; }
   #catalogo .section-head { max-width: 440px; margin-left: auto; margin-right: auto; padding: 16px; border-radius: 18px;
     background: rgba(255, 247, 249, .93); }
   .tab:not(.active), .sin-resultados { background: rgba(255, 255, 255, .94); }
   footer { background-color: rgba(255, 247, 249, .93); }
   header { border-bottom: 2px solid #d9b25f; }
-  .navidad-lazo { width: 34px; margin: 0 auto 0 12px; }
   .navidad-destello { position: absolute; z-index: 0; color: #c9962e; pointer-events: none; line-height: 1;
     text-shadow: 0 0 8px #ffe7a8; animation: navidad-brillar 2.8s ease-in-out infinite; }
   @keyframes navidad-brillar { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(25deg); } }
@@ -30,20 +33,32 @@
   estilo.textContent = css;
   document.head.appendChild(estilo);
 
+  const gorro = '<svg class="navidad-gorro" viewBox="0 0 40 32" aria-hidden="true"><path d="M5 25C7 11 17 3 27 5c6 1 9 7 9 13-4-5-7-5-9-4l4 11z" fill="#c92a32" stroke="#fff"/><rect x="2" y="23" width="32" height="7" rx="3.5" fill="#fff"/><circle cx="35" cy="19" r="4.5" fill="#fff"/></svg>';
+
   const header = document.querySelector('header');
   if (header) {
-    const banner = document.createElement('a');
-    banner.className = 'navidad-banner';
-    banner.href = 'https://wa.me/593967937808?text=' + encodeURIComponent('Hola, quiero ideas de regalos para esta Navidad 🎁');
-    banner.target = '_blank';
-    banner.rel = 'noopener';
-    banner.innerHTML = '<b>🎁 Regala belleza esta Navidad<span>Toca aquí y pide tu idea de regalo por WhatsApp</span></b>';
-    header.after(banner);
+    const franja = document.createElement('div');
+    franja.className = 'navidad-franja';
+    franja.setAttribute('aria-hidden', 'true');
+    header.after(franja);
 
     const logo = header.querySelector('.brand-logo');
-    if (logo) logo.insertAdjacentHTML('afterend',
-      '<svg class="navidad-lazo" viewBox="0 0 40 32" aria-hidden="true"><g fill="#a3142f" stroke="#d9b25f" stroke-width="1.5" stroke-linejoin="round"><path d="M18 13 3 4v18z"/><path d="M22 13 37 4v18z"/><path d="m18 15-7 15 6-2 4-12zM22 15l7 15-6-2-4-12z"/><circle cx="20" cy="13" r="4.5"/></g></svg>');
+    if (logo) {
+      const marco = document.createElement('span');
+      marco.className = 'navidad-logo';
+      logo.replaceWith(marco);
+      marco.appendChild(logo);
+      marco.insertAdjacentHTML('beforeend', gorro);
+    }
   }
+
+  const regalo = document.createElement('a');
+  regalo.className = 'navidad-regalo';
+  regalo.href = 'https://wa.me/593967937808?text=' + encodeURIComponent('Hola, quiero ideas de regalos para esta Navidad 🎁');
+  regalo.target = '_blank';
+  regalo.rel = 'noopener';
+  regalo.innerHTML = '🎁 Regala belleza esta Navidad<span>Toca y pide tu idea de regalo</span>';
+  document.body.appendChild(regalo);
 
   const hero = document.querySelector('.hero');
   if (hero) {
@@ -59,5 +74,5 @@
 
   const wa = document.querySelector('.float-wa');
   if (wa) wa.insertAdjacentHTML('beforeend',
-    '<svg class="navidad-gorro" viewBox="0 0 40 32" aria-hidden="true"><path d="M5 25C7 11 17 3 27 5c6 1 9 7 9 13-4-5-7-5-9-4l4 11z" fill="#c92a32" stroke="#fff"/><rect x="2" y="23" width="32" height="7" rx="3.5" fill="#fff"/><circle cx="35" cy="19" r="4.5" fill="#fff"/></svg>');
+    gorro);
 })();
